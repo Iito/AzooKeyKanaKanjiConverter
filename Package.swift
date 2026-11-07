@@ -1,5 +1,8 @@
 // swift-tools-version: 6.1
 // The swift-tools-version declares the minimum version of Swift required to build this package.
+// TsumuKey fork: Zenzai's llama.cpp target removed. Xcode 16 ignores package
+// traits, so the binary was linked into apps without the Zenzai trait but never
+// embedded, and they crashed at launch.
 
 import PackageDescription
 import Foundation
@@ -8,7 +11,6 @@ let swiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("ExistentialAny"),
     .enableUpcomingFeature("MemberImportVisibility"),
     .enableUpcomingFeature("InternalImportsByDefault"),
-    .interoperabilityMode(.Cxx, .when(traits: ["Zenzai", "ZenzaiCPU"]))
 ]
 
 var dependencies: [Package.Dependency] = [
@@ -27,7 +29,6 @@ var efficientNGramDependencies: [Target.Dependency] = [
 #if (!os(Linux) || !canImport(Android)) && !os(Windows)
 // Android環境・Windows環境ではSwiftyMarisaが利用できないため、EfficientNGramは除外する。
 dependencies.append(.package(url: "https://github.com/ensan-hcl/SwiftyMarisa", from: "0.0.1"))
-efficientNGramDependencies.append(.product(name: "SwiftyMarisa", package: "SwiftyMarisa", condition: .when(traits: ["Zenzai", "ZenzaiCPU"])))
 #endif
 
 
@@ -149,14 +150,12 @@ let llamaCppTarget: Target = .binaryTarget(
     checksum: "db3b13169df8870375f212e6ac21194225f1c85f7911d595ab64c8c790068e0a"
 )
 #endif
-targets.append(llamaCppTarget)
 targets.append(
     .target(
         name: "KanaKanjiConverterModule",
         dependencies: [
             "SwiftUtils",
             .target(name: "EfficientNGram"),
-            .target(name: "llama.cpp", condition: .when(traits: ["Zenzai", "ZenzaiCPU"])),
             .product(name: "Collections", package: "swift-collections"),
         ],
         swiftSettings: swiftSettings
