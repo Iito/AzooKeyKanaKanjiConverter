@@ -25,6 +25,11 @@ package struct LOUDS: Sendable {
     /// LOUDSのサイズが4GBまでは`UInt32`で十分
     private let rankLarge: [UInt32]
 
+    /// Heap bytes held by this LOUDS, for bounding the dictionary cache.
+    package var byteCount: Int {
+        bits.count * 8 + flatChar2nodeIndices.count * 8 + flatChar2nodeIndicesIndex.count * 8 + rankLarge.count * 4
+    }
+
     @inlinable init(bytes: [UInt64], nodeIndex2ID: [UInt8]) {
         self.bits = bytes
         // flatChar2nodeIndicesIndexを構築する
